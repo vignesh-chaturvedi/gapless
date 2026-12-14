@@ -7,6 +7,8 @@
 
 **[▶ Watch the 3-minute demo](https://youtu.be/KY3xxI0dZF0)**: three outages, live on Solana mainnet. With the handoff patch off, Solami dropped 12 transactions and only verification caught them.
 
+Gapless placed **2nd out of 83 submissions** and won 1,000 USDG in Solami's [Build something live on Solana data](https://superteam.fun/earn/listing/build-something-live-on-solana-data) hackathon track.
+
 ![A live kill on Solana mainnet: the stream goes down, the gap is replayed, the handoff is patched, and the recovered window verifies 2,668 of 2,668 against RPC](docs/media/recovery-loop.gif)
 
 Gapless is a Rust library, server and live console for [Solami](https://solami.dev)'s Yellowstone gRPC stream. When the stream drops, Gapless:
@@ -41,7 +43,7 @@ docker compose up
 
 Open **http://localhost:8790** and press **Kill** in the chaos panel.
 
-Compose pulls the prebuilt image (amd64 and arm64). `docker compose up --build` builds it from your checkout instead; that takes 10–20 minutes, because the Solami SDK compiles `protoc`.
+Compose pulls the prebuilt image (amd64 and arm64). `docker compose up --build` builds it from your checkout instead; that takes 10 to 20 minutes, because the Solami SDK compiles `protoc`.
 
 Without a key it plays 150 s of recorded mainnet Pump.fun traffic, looped. The recording reproduces what Solami does: `from_slot` replay, an 8,192-message send buffer that drops slow readers, and the handoff loss. So every part of the console works offline.
 
@@ -154,7 +156,7 @@ Deep gaps trip Solami's backpressure mid-replay (at roughly 450 Pump.fun slots).
 
 **Verification** (`crates/gapless-verify`). It waits for slots to finalize, then rebuilds what the filter *should* have delivered and compares it with what *was* delivered:
 
-- **Expected set:** Solami's `getTransactionsForAddress` with `filters: { slot: { gte, lte }, status: "succeeded" }`. It includes transactions that reference the program only through lookup tables (22–25% of Pump.fun's).
+- **Expected set:** Solami's `getTransactionsForAddress` with `filters: { slot: { gte, lte }, status: "succeeded" }`. It includes transactions that reference the program only through lookup tables (22 to 25% of Pump.fun's).
 - **Independent check:** a few full `getBlock`s with the same filter applied by Gapless. On 20 of 20 consecutive slots the two sources agreed exactly.
 - **Differences:** each one is classified as missing (with its block position and likely cause, such as the replay handoff), orphaned (a dead fork), landed in another slot, or unexplained. Missing transactions are fetched with `getTransaction`, which is how a consumer would backfill them.
 
@@ -196,7 +198,7 @@ Each scenario is one command against a running server. Each needs `curl` and `jq
 | `scripts/scenario-d.sh` | Stays offline past the 3,000-slot replay horizon (15 min) | the lost slots are reported with their exact range, and the recovered part verifies complete |
 
 ```bash
-scripts/scenarios.sh                  # A–D, twice
+scripts/scenarios.sh                  # A to D, twice
 HOLD=60 scripts/scenario-a.sh         # a longer outage
 MINUTES=120 scripts/soak.sh soak.csv  # memory, counters and state sizes once a minute
 ```
@@ -258,7 +260,7 @@ Measured on mainnet while building this; details and numbers are in [`docs/spike
 
 - **Completeness is relative to the filter.** Gapless verifies successful transactions that touch the followed program. Failed transactions are excluded unless you set `include_failed`.
 - **Lost is lost.** An outage longer than the replay horizon (~13 minutes) loses slots. Gapless reports the exact range but doesn't backfill it; repair fetches at most 500 missing transactions per report.
-- **Verification lags the stream** by finalization (~32 slots, ~10 s) and costs RPC calls. An incident window of ~400 slots takes ~20–60 calls and a few seconds.
+- **Verification lags the stream** by finalization (~32 slots, ~10 s) and costs RPC calls. An incident window of ~400 slots takes ~20 to 60 calls and a few seconds.
 - **State is in memory.** A server restart starts a fresh stream; the cursor and dedup window aren't persisted. Incident history is (SQLite).
 - **Processed commitment sees forks.** A transaction seen first on a dead fork is delivered once, at that slot. Verification reports it as orphaned or landed elsewhere.
 - **The server follows one program**, though the library takes any account filter. The indexer decodes Pump.fun only.
@@ -277,7 +279,7 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs four jobs:
 
 - the Rust checks above
 - the console checks above
-- chaos scenarios A–D against the offline fixture
+- chaos scenarios A to D against the offline fixture
 - `docker compose up`, followed by a smoke test and scenario A against the container
 
 If `cargo` resolves to a Homebrew install, put rustup's first (`export PATH="$HOME/.cargo/bin:$PATH"`) so `rust-toolchain.toml` applies.
